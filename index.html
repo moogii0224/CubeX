@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CUBEX</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#070b14;color:white;
+ font-family:Arial,sans-serif;padding:25px 18px;
+}
+header{display:flex;align-items:center;gap:12px}
+.logo{background:#2874f0;padding:13px;border-radius:15px}
+h1{font-size:28px;margin:0}
+p{color:#91a4c1}
+.card{
+ background:#111b2b;border:1px solid #253550;
+ padding:20px;border-radius:20px;margin-top:22px;
+}
+button{
+ border:0;border-radius:14px;padding:15px;
+ background:#286df0;color:white;font-size:16px;
+ font-weight:bold;width:100%;margin-top:12px;
+}
+#scramble{font-size:19px;line-height:1.8;color:#75aaff}
+#timer{
+ font-size:65px;text-align:center;
+ font-weight:bold;margin:35px 0;
+ font-variant-numeric:tabular-nums;
+}
+.stats{display:flex;gap:10px}
+.stat{flex:1;background:#1b2940;padding:15px;border-radius:14px}
+.stat small{color:#9aacc6}
+.stat b{display:block;font-size:22px;margin-top:8px}
+li{padding:12px;border-bottom:1px solid #26344b}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">🧊</div>
+ <h1>CUBE<span style="color:#3985ff">X</span></h1>
+</header>
+
+<h2 style="margin-top:35px">Cube Timer</h2>
+<p>Өөрийн хугацааг хэмжиж, рекордоо эвд!</p>
+
+<div class="card">
+ <p>3×3 SCRAMBLE</p>
+ <div id="scramble"></div>
+ <button onclick="newScramble()">NEW SCRAMBLE ↻</button>
+</div>
+
+<div class="card">
+ <div id="timer">0.00</div>
+ <button id="start" onclick="toggleTimer()">START / STOP</button>
+ <p style="text-align:center">Эхлүүлэх болон зогсоох</p>
+</div>
+
+<div class="stats">
+ <div class="stat">
+  <small>PERSONAL BEST</small>
+  <b id="pb">--</b>
+ </div>
+ <div class="stat">
+  <small>AVERAGE 5</small>
+  <b id="ao5">--</b>
+ </div>
+</div>
+
+<div class="card">
+ <h3>🏆 Solve History</h3>
+ <ul id="history" style="padding-left:20px"></ul>
+</div>
+
+<script>
+const moves=["R","R'","R2","L","L'","L2",
+"U","U'","U2","D","D'","D2",
+"F","F'","F2","B","B'","B2"];
+
+let running=false,startTime=0,interval=null;
+let times=JSON.parse(localStorage.getItem("cubexTimes")||"[]");
+
+function newScramble(){
+ let result=[],last="";
+ while(result.length<20){
+  let m=moves[Math.floor(Math.random()*moves.length)];
+  if(m[0]!==last){
+   result.push(m);last=m[0];
+  }
+ }
+ document.getElementById("scramble").textContent=result.join(" ");
+}
+function toggleTimer(){
+ if(!running){
+  running=true;startTime=Date.now();
+  document.getElementById("start").textContent="STOP";
+  interval=setInterval(()=>{
+   document.getElementById("timer").textContent=
+   ((Date.now()-startTime)/1000).toFixed(2);
+  },10);
+ }else{
+  running=false;clearInterval(interval);
+  let t=(Date.now()-startTime)/1000;
+  times.unshift(t);
+  localStorage.setItem("cubexTimes",JSON.stringify(times));
+  newScramble();update();
+  document.getElementById("start").textContent="START";
+ }
+}
+function update(){
+ let best=times.length?Math.min(...times):null;
+ document.getElementById("pb").textContent=
+ best===null?"--":best.toFixed(2)+"s";
+ let last=times.slice(0,5);
+ document.getElementById("ao5").textContent=
+ last.length===5?(last.reduce((a,b)=>a+b,0)/5).toFixed(2)+"s":"--";
+ document.getElementById("history").innerHTML=
+ times.slice(0,20).map((t,i)=>
+ `<li>Solve ${times.length-i} — ${t.toFixed(2)}s</li>`
+ ).join("");
+}
+newScramble();update();
+</script>
+</body>
+</html>
